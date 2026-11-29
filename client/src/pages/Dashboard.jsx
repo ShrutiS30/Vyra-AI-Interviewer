@@ -117,6 +117,44 @@ const ROUNDS = [
   { id: 'HR', label: 'HR Round', Icon: UserCheck, desc: 'Culture fit & expectations' }
 ];
 
+const EXPERIENCE_LEVELS = [
+  {
+    id: 'intern-6-months',
+    label: '6-Month SDE Internship',
+    Icon: Briefcase,
+    difficulty: 'Foundational',
+    desc: 'Student or first internship; fundamentals, small projects, and guided problem-solving.'
+  },
+  {
+    id: 'sde-1',
+    label: 'SDE I / New Grad',
+    Icon: Code2,
+    difficulty: 'Entry-level',
+    desc: 'Early-career coding, core CS, basic design, and individual feature work.'
+  },
+  {
+    id: 'sde-2',
+    label: 'SDE II',
+    Icon: Layers,
+    difficulty: 'Intermediate',
+    desc: 'Independent ownership, medium-to-hard coding, and production service design.'
+  },
+  {
+    id: 'sde-3',
+    label: 'SDE III / Senior',
+    Icon: Rocket,
+    difficulty: 'Advanced',
+    desc: 'Complex systems, operational trade-offs, technical leadership, and mentoring.'
+  },
+  {
+    id: 'staff-sde',
+    label: 'Staff SDE',
+    Icon: Star,
+    difficulty: 'Staff-level',
+    desc: 'Cross-team architecture, long-term technical strategy, and organization-wide impact.'
+  }
+];
+
 export default function Dashboard() {
   const { currentUser } = useAuth();
   const navigate = useNavigate();
@@ -130,6 +168,7 @@ export default function Dashboard() {
   const [showPasteMode, setShowPasteMode] = useState(false);
 
   const [selectedCompany, setSelectedCompany] = useState(null);
+  const [selectedLevel, setSelectedLevel] = useState(null);
   const [selectedRound, setSelectedRound] = useState(null);
 
   const [pastInterviews, setPastInterviews] = useState([]);
@@ -299,11 +338,17 @@ export default function Dashboard() {
   });
 
   function handleStartInterview() {
-    if (!selectedCompany || !selectedRound) return;
+    if (!selectedCompany || !selectedLevel || !selectedRound) return;
     navigate('/interview', {
       state: {
         company: { id: selectedCompany.id, name: selectedCompany.name },
         round: { id: selectedRound.id, label: selectedRound.label, desc: selectedRound.desc },
+        experienceLevel: {
+          id: selectedLevel.id,
+          label: selectedLevel.label,
+          difficulty: selectedLevel.difficulty,
+          desc: selectedLevel.desc
+        },
         resumeText
       }
     });
@@ -577,7 +622,11 @@ export default function Dashboard() {
                 key={company.id}
                 company={company}
                 selected={selectedCompany?.id === company.id}
-                onClick={() => setSelectedCompany(selectedCompany?.id === company.id ? null : company)}
+                onClick={() => {
+                  setSelectedCompany(selectedCompany?.id === company.id ? null : company);
+                  setSelectedLevel(null);
+                  setSelectedRound(null);
+                }}
               />
             ))}
           </div>
@@ -631,12 +680,61 @@ export default function Dashboard() {
           )}
         </div>
 
-        {/* Step 3: Round Selection */}
+        {/* Step 3: Experience Level */}
         {selectedCompany && (
+          <div className="card">
+            <div className="flex items-center gap-2.5 mb-2">
+              <span className="text-xs font-bold px-2.5 py-1 rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">
+                STEP 03
+              </span>
+              <h3 className="font-editorial text-xl font-semibold text-zinc-900 dark:text-white">
+                Choose Your Role Level
+              </h3>
+            </div>
+            <p className="text-sm text-zinc-500 dark:text-zinc-400 mb-5">
+              Questions are calibrated to this level so internship and new-grad interviews stay focused on the right fundamentals.
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+              {EXPERIENCE_LEVELS.map(level => {
+                const IconComp = level.Icon;
+                const isSelected = selectedLevel?.id === level.id;
+                return (
+                  <button
+                    key={level.id}
+                    type="button"
+                    onClick={() => {
+                      setSelectedLevel(isSelected ? null : level);
+                      setSelectedRound(null);
+                    }}
+                    className={`p-4 rounded-xl border text-left transition-all duration-200 ${
+                      isSelected
+                        ? 'border-zinc-900 dark:border-white bg-zinc-900/[0.04] dark:bg-white/[0.06] shadow-sm'
+                        : 'border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#131720] hover:border-zinc-400 dark:hover:border-zinc-600'
+                    }`}
+                  >
+                    <div className={`w-9 h-9 rounded-lg flex items-center justify-center mb-3 ${
+                      isSelected
+                        ? 'bg-zinc-900 dark:bg-white text-white dark:text-zinc-900'
+                        : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300'
+                    }`}>
+                      <IconComp size={18} />
+                    </div>
+                    <div className="font-semibold text-zinc-900 dark:text-white text-sm">{level.label}</div>
+                    <div className="text-xs font-medium text-indigo-600 dark:text-indigo-400 mt-1">{level.difficulty}</div>
+                    <div className="text-zinc-500 dark:text-zinc-400 text-xs mt-2">{level.desc}</div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Step 4: Round Selection */}
+        {selectedCompany && selectedLevel && (
           <div className="card">
             <div className="flex items-center gap-2.5 mb-5">
               <span className="text-xs font-bold px-2.5 py-1 rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">
-                STEP 03
+                STEP 04
               </span>
               <h3 className="font-editorial text-xl font-semibold text-zinc-900 dark:text-white">
                 Select Interview Round
@@ -674,7 +772,7 @@ export default function Dashboard() {
         )}
 
         {/* Start Interview CTA */}
-        {selectedCompany && selectedRound && (
+        {selectedCompany && selectedLevel && selectedRound && (
           <div className="card flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-zinc-900/20 dark:border-white/20">
             <div className="flex items-center gap-3.5">
               <div className="w-10 h-10 rounded-xl bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center">
@@ -682,11 +780,11 @@ export default function Dashboard() {
               </div>
               <div>
                 <h3 className="font-editorial text-lg font-semibold text-zinc-900 dark:text-white">
-                  {selectedCompany.name} — {selectedRound.label}
+                  {selectedCompany.name} — {selectedLevel.label} — {selectedRound.label}
                 </h3>
                 <p className="text-zinc-500 dark:text-zinc-400 text-sm">
                   {resumeText
-                    ? 'Resume included: resume questions first, followed by company SDE questions.'
+                    ? 'Resume questions and company questions will both match your selected role level.'
                     : 'Optional: upload or paste a resume above for personalized resume questions first.'}
                 </p>
               </div>
@@ -733,7 +831,16 @@ export default function Dashboard() {
                         if (interview.feedback) {
                           const compObj = comp || { id: interview.company, name: interview.company };
                           const roundObj = ROUNDS.find(r => r.id === interview.round) || { id: interview.round, label: interview.round };
-                          navigate('/results', { state: { result: interview.feedback, company: compObj, round: roundObj } });
+                          const levelObj = EXPERIENCE_LEVELS.find(level => level.id === interview.experienceLevel)
+                            || EXPERIENCE_LEVELS.find(level => level.id === 'sde-1');
+                          navigate('/results', {
+                            state: {
+                              result: interview.feedback,
+                              company: compObj,
+                              round: roundObj,
+                              experienceLevel: levelObj
+                            }
+                          });
                         }
                       }}
                       className="flex items-center gap-4 p-4 rounded-xl bg-white/50 dark:bg-zinc-900/60 border border-zinc-200/80 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600 cursor-pointer transition-colors"
@@ -743,7 +850,10 @@ export default function Dashboard() {
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="font-semibold text-zinc-900 dark:text-white capitalize text-sm">
-                          {interview.company} — {interview.round}
+                          {interview.company} — {
+                            EXPERIENCE_LEVELS.find(level => level.id === interview.experienceLevel)?.label
+                            || 'SDE I / New Grad'
+                          } — {interview.round}
                         </div>
                         <div className="text-zinc-500 dark:text-zinc-400 text-xs mt-0.5">{formatDate(interview.date)}</div>
                       </div>

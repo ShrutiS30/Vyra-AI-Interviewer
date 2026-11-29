@@ -4,7 +4,7 @@ import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 import fs from 'fs';
 import pdfParse from 'pdf-parse/lib/pdf-parse.js';
-import { generateResumeQuestions, extractResumeProfile } from '../utils/gemini.js';
+import { EXPERIENCE_LEVELS, generateResumeQuestions, extractResumeProfile } from '../utils/gemini.js';
 
 const router = express.Router();
 
@@ -86,7 +86,7 @@ router.post('/upload', (req, res) => {
  */
 router.post('/questions', async (req, res) => {
   try {
-    const { resumeText, company } = req.body;
+    const { resumeText, company, experienceLevel = 'sde-1' } = req.body;
 
     if (!resumeText || !resumeText.trim()) {
       return res.status(400).json({ error: 'resumeText is required.' });
@@ -94,12 +94,18 @@ router.post('/questions', async (req, res) => {
     if (!company || !company.trim()) {
       return res.status(400).json({ error: 'company is required.' });
     }
+    if (!Object.prototype.hasOwnProperty.call(EXPERIENCE_LEVELS, experienceLevel)) {
+      return res.status(400).json({
+        error: `Invalid experienceLevel. Must be one of: ${Object.keys(EXPERIENCE_LEVELS).join(', ')}`,
+      });
+    }
 
-    const questions = await generateResumeQuestions(resumeText.trim(), company.trim());
+    const questions = await generateResumeQuestions(resumeText.trim(), company.trim(), experienceLevel);
 
     return res.json({
       success: true,
       company,
+      experienceLevel,
       questions,
     });
   } catch (err) {

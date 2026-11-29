@@ -11,7 +11,7 @@ export default function Results() {
   const { state } = useLocation();
   const navigate = useNavigate();
 
-  const { result, company, round } = state || {};
+  const { result, company, round, experienceLevel } = state || {};
 
   const [openIdx, setOpenIdx] = useState(null);
   const [animatedScore, setAnimatedScore] = useState(0);
@@ -71,10 +71,27 @@ export default function Results() {
             </div>
             <div className="text-left">
               <h1 className="font-editorial text-2xl font-bold text-zinc-900 dark:text-white capitalize">{company?.name}</h1>
-              <p className="text-zinc-500 dark:text-zinc-400 text-sm">{round?.label} Evaluation Report</p>
+              <p className="text-zinc-500 dark:text-zinc-400 text-sm">
+                {experienceLevel?.label || 'SDE I / New Grad'} · {round?.label} Evaluation Report
+              </p>
             </div>
           </div>
         </div>
+
+        {result.submissionReason && (
+          <div
+            role="alert"
+            className="rounded-xl border-2 border-red-500 bg-red-50 px-4 py-3 text-red-900 dark:bg-red-950/40 dark:text-red-200"
+          >
+            <div className="flex items-start gap-3">
+              <AlertCircle size={20} className="mt-0.5 flex-shrink-0 text-red-600 dark:text-red-400" />
+              <div>
+                <p className="font-bold">Interview submitted early</p>
+                <p className="mt-1 text-sm">Reason: {result.submissionReason}</p>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Score + Verdict */}
         <div className="card flex flex-col sm:flex-row items-center gap-8">
@@ -191,6 +208,16 @@ export default function Results() {
                       <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Your Answer</p>
                       <p className="text-slate-700 dark:text-slate-300 text-sm leading-relaxed">{item.answer || '(No answer provided)'}</p>
                     </div>
+                    {item.code && (
+                      <div>
+                        <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
+                          Code submitted ({item.language || 'unknown language'})
+                        </p>
+                        <pre className="overflow-x-auto rounded-lg bg-[#0d1117] p-3 font-mono text-xs leading-5 text-zinc-100">
+                          <code>{item.code}</code>
+                        </pre>
+                      </div>
+                    )}
                     {item.feedback && (
                       <div>
                         <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Feedback</p>
